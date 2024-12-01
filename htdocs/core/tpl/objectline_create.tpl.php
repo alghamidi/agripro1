@@ -1092,6 +1092,8 @@ if (!empty($usemargins) && $user->hasRight('margins', 'creer')) {
 			} else { jQuery("#pbq").val(''); }
 			<?php
 		}
+		$reshook = $hookmanager->executeHooks('objectlineCreateSupplierOrderProductSelected', $parameters, $object, $action);
+
 		?>
 
 
@@ -1276,7 +1278,9 @@ if (!empty($usemargins) && $user->hasRight('margins', 'creer')) {
 		setforpredef();
 		<?php } ?>
 	});
-
+	<?php
+	$reshook = $hookmanager->executeHooks('objectlineCreatesupplierorderlineExtrafieldSelected', $parameters, $object, $action);
+	?>
 	/* Function to set fields visibility after selecting a free product */
 	function setforfree() {
 		console.log("objectline_create.tpl::setforfree. We show most fields");
