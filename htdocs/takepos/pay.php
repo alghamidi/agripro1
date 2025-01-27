@@ -94,7 +94,10 @@ $usestripeterminals = 0;
 $keyforstripeterminalbank = '';
 $stripe = null;
 $servicestatus = 0;
-
+  
+$parameters = array();
+$reshook = $hookmanager->executeHooks('payActions', $parameters, $invoice, $action);
+if ($reshook==0){
 if (isModEnabled('stripe')) {
 	$service = 'StripeTest';
 
@@ -774,3 +777,5 @@ print $hookmanager->resPrint;
 
 </body>
 </html>
+<?php
+}
