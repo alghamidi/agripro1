@@ -147,3 +147,49 @@ function resource_admin_prepare_head()
 
 	return $head;
 }
+
+/**
+ * Returns the resources marked "busy" and assigned to an event during the specified time frame.
+ * You can specify an array of resources and the function will return the overlap of the two.
+ * @param string $dateStart the lower bound of the selector
+ * @param string $dateEnd the upper bound of the selector
+ * @param int[] $resource_ids the ids the request should filter by
+ * @return bool|object[]
+ */
+function getBusyResourcesInPeriod(string $dateStart, string $dateEnd, array $resource_ids = array()) : array
+{
+	// MODIFIED CODE FROM htdocs/resource/element_resources.php
+	global $db;
+
+	$SELECT_LIMIT = $db->plimit(getDolGlobalInt("RESOURCE_SELECT_LIMIT", 100));
+
+	$sql  = "SELECT er.rowid, r.ref as r_ref, ac.id as ac_id, ac.label as ac_label";
+	$sql .= " FROM ".MAIN_DB_PREFIX."element_resources as er";
+	$sql .= " INNER JOIN ".MAIN_DB_PREFIX."resource as r ON r.rowid = er.resource_id AND er.resource_type = 'dolresource'";
+	$sql .= " INNER JOIN ".MAIN_DB_PREFIX."actioncomm as ac ON ac.id = er.element_id AND er.element_type = 'action'";
+	$sql .= " WHERE er.busy = 1";
+
+	if (!empty($resource_ids)) {
+		$escaped_ids = array_map(function (int $v) : string {
+			global $db;
+			return $db->sanitize($db->escape($v));
+		}, $resource_ids);
+		$sql .= " AND er.resource_id IN (". implode(", ", $escaped_ids) . ")";
+	}
+
+	$sql .= " AND (";
+
+	// event date start between ac.datep and ac.datep2 (if datep2 is null we consider there is no end)
+	$sql .= "(ac.datep <= '".$db->idate($dateStart)."' AND (ac.datep2 IS NULL OR ac.datep2 > '".$db->idate($dateStart)."'))";
+
+	// event date end between ac.datep and ac.datep2
+	$sql .= " OR (ac.datep < '".$db->idate($dateEnd)."' AND (ac.datep2 >= '".$db->idate($dateEnd)."'))";
+
+	// event date start before ac.datep and event date end after ac.datep2
+	$sql .= " OR (ac.datep >= '".$db->idate($dateStart). "' AND (ac.datep2 IS NOT NULL AND ac.datep2 <= '".$db->idate($dateEnd)."'))";
+	$sql .= ") " . $SELECT_LIMIT;
+
+	$result = $db->getRows($sql);
+	$db->free();
+	return $result;
+}

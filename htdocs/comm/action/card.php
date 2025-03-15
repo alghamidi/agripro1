@@ -48,6 +48,7 @@ require_once DOL_DOCUMENT_ROOT.'/contact/class/contact.class.php';
 require_once DOL_DOCUMENT_ROOT.'/projet/class/project.class.php';
 require_once DOL_DOCUMENT_ROOT.'/projet/class/task.class.php';
 require_once DOL_DOCUMENT_ROOT.'/user/class/user.class.php';
+require_once DOL_DOCUMENT_ROOT.'/core/lib/resource.lib.php';
 
 
 /**
@@ -505,7 +506,37 @@ if (empty($reshook) && $action == 'add' && $usercancreate) {
 		$action = 'create';
 	}
 
+	// Checking resource availability if the config doesn't allow overlap
+	if (!$error && !empty($_SESSION['assignedtoresource']) && json_decode($_SESSION['assignedtoresource'], true) && getDolGlobalString('RESOURCE_USED_IN_EVENT_CHECK')) {
+		$assigned_ressources = json_decode($_SESSION['assignedtoresource'], true);
 
+		// MODIFIED CODE FROM htdocs/resources/element_resources.php
+		$eventDateStart = $object->datep;
+		$eventDateEnd   = $object->datef;
+		$isFullDayEvent = $object->fulldayevent;
+		if (empty($eventDateEnd) && $isFullDayEvent) {
+			$eventDateStartArr = dol_getdate($eventDateStart);
+			$eventDateStart = dol_mktime(0, 0, 0, $eventDateStartArr['mon'], $eventDateStartArr['mday'], $eventDateStartArr['year']);
+			$eventDateEnd   = dol_mktime(23, 59, 59, $eventDateStartArr['mon'], $eventDateStartArr['mday'], $eventDateStartArr['year']);
+		}
+
+		//call to get_busy_resource_during in resource.lib.php
+		$busyResources = getBusyResourcesInPeriod($eventDateStart, $eventDateEnd, array_keys($assigned_ressources));
+
+		/// === false because it can return an empty array
+		if (!empty($busyResources)) {
+			// Resource already in use
+			$error++; $donotclearsession = 1; $action = 'create';
+
+			$object->error = $langs->trans('ErrorResourcesAlreadyInUse') . ' : ' ;
+			foreach ($busyResources as $row) {
+				$object->error .= '<br> - '.$langs->trans('ErrorResourceUseInEvent', $row->r_ref, $row->ac_label.' ['.$row->ac_id.']');
+			}
+
+			$object->errors[] = $object->error;
+			setEventMessages($object->error, $object->errors, 'errors');
+		}
+	}
 
 	if (!$error) {
 		$db->begin();
@@ -621,7 +652,21 @@ if (empty($reshook) && $action == 'add' && $usercancreate) {
 				$categories = GETPOST('categories', 'array');
 				$object->setCategories($categories);
 
+
+				if (!empty($_SESSION['assignedtoresource'])) {
+					$assignedtoresource = json_decode($_SESSION['assignedtoresource'], true);
+
+					foreach ($assignedtoresource as $resource_id => $resource) {
+						// hardcoding dolresource might be a problem later on
+						// add_element_resource(id, type, busy, mandatory) -> 1 on success or 0
+						if (!$object->add_element_resource($resource_id, "dolresource", 1, (int) $resource['mandatory'])) {
+							dol_syslog("An Error occurred in add_element_resource: '" . $object->error . "'", LOG_ERR);
+						};
+					}
+				}
+
 				unset($_SESSION['assignedtouser']);
+				unset($_SESSION['assignedtoresource']);
 
 				if ($user->id != $object->userownerid) {
 					$moreparam = "filtert=-1"; // We force to remove filter so created record is visible when going back to per user view.
