@@ -309,7 +309,6 @@ if (empty($numref)) {
 		dol_banner_tab($object, 'ref', $linkback, 1, 'ref', 'ref', $morehtmlref, '', 0, '', '', 1);
 
 		print dol_get_fiche_end();
-
 		/* Moved as a tab
 		if ($object->canBeConciliated() > 0) {
 			$allowautomaticconciliation = false; // TODO
@@ -351,10 +350,10 @@ if (empty($numref)) {
 		//}
 		$massactionbutton = $form->selectMassAction('', $arrayofmassactions);
 
-		$morehtml = '';
-		if ($action != 'addline' && $action != 'reconcile') {
-			$morehtml .= $buttonreconcile;
-		}
+		// $morehtml = '';
+		// if ($action != 'addline' && $action != 'reconcile') {
+		// 	$morehtml .= $buttonreconcile;
+		// }
 
 		print '<form name="aaa" action="'.$_SERVER["PHP_SELF"].'" method="POST">';
 		print '<input type="hidden" name="token" value="'.newToken().'">';
