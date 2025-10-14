@@ -241,4 +241,10 @@ ALTER TABLE llx_receptiondet_batch ADD COLUMN rang integer DEFAULT 0 AFTER cost_
 
 ALTER TABLE llx_ecm_files ADD INDEX idx_ecm_files_src_object_type_id (src_object_type, src_object_id);
 
+INSERT INTO llx_c_type_contact (element, source, code, libelle, active ) values ('propal', 'external',  'SALESREPSIGN',   'Contact client signataire propale', 1);
+INSERT INTO llx_c_type_contact (element, source, code, libelle, active ) values ('shipping', 'external', 'SALESREPSIGN',  'Representative signing shipping', 1);
+INSERT INTO llx_c_type_contact (element, source, code, libelle, active ) values ('fichinter', 'external', 'SALESREPSIGN',  'Contact client signataire l''intervention', 1);
+INSERT INTO llx_c_type_contact (element, source, code, libelle, active ) values ('societe', 'external', 'SALESREPSIGN',  'Representative signing', 1);
+
+
 -- end of migration
