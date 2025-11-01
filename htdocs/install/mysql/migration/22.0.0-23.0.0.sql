@@ -310,4 +310,22 @@ ALTER TABLE llx_blockedlog DROP INDEX entity;
 ALTER TABLE llx_blockedlog DROP INDEX entity_action_certified;
 ALTER TABLE llx_blockedlog ADD INDEX idx_entity_action (entity,action);
 
+
+CREATE TABLE llx_c_product_price_type (
+  rowid integer AUTO_INCREMENT PRIMARY KEY,
+  code varchar(20) NOT NULL,
+  label varchar(128) NOT NULL,
+  active tinyint DEFAULT 1  NOT NULL
+) ENGINE=innodb;
+
+ALTER TABLE llx_c_product_price_type ADD UNIQUE INDEX uk_c_product_price_type(code);
+ALTER TABLE llx_product_price ADD COLUMN fk_price_type integer DEFAULT NULL AFTER price_label;
+ALTER TABLE llx_product_price ADD CONSTRAINT fk_product_price_price_type FOREIGN KEY (fk_price_type) REFERENCES llx_c_product_price_type(rowid);
+
+INSERT INTO llx_c_product_price_type (rowid,code,label,active) VALUES (1,'STD','Standard price',1);
+INSERT INTO llx_c_product_price_type (rowid,code,label,active) VALUES (2,'RECO','Recommended price',1);
+INSERT INTO llx_c_product_price_type (rowid,code,label,active) VALUES (3,'SALES','Sales price',1);
+INSERT INTO llx_c_product_price_type (rowid,code,label,active) VALUES (4,'FACTO','Factory price', 1);
+INSERT INTO llx_c_product_price_type (rowid,code,label,active) VALUES (5,'RETAIL','Retail price', 1);
+
 -- end of migration
