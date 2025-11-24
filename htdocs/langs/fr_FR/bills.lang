@@ -701,3 +701,5 @@ TypeAmountOfEachNewDiscountSplit=Saisissez le montant pour chaque partie
 SplitDiscountTitle=Diviser la remise en plusieurs parties
 DisputeStatus=État litige
 DisputeOpen=Litige ouvert
+monthlyBreakdownTotal=Total mensuel lissé
+yearlyBreakdownTotal=Total annuel lissé

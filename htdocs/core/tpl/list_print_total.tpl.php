@@ -27,9 +27,11 @@
  * @var ?int		$limit
  * @var ?int		$offset
  * @var array{nbfield:int,type?:array<int,string>,pos?:array<int,string>,val?:array<int,float>} $totalarray
+ * @var array{period:string,val?:array<string,float>,} $totalGroups;
  */
 '
 @phan-var-force array{nbfield:int,type?:array<int,string>,pos?:array<int,string>,val?:array<int,float>} $totalarray
+@phan-var-force array{period:int,val?:array<string,float>} $totalGroups
 @phan-var-force ?string $sqlfields
 @phan-var-force ?int	$limit
 ';
@@ -154,6 +156,39 @@ if (isset($totalarray['pos'])) {
 				}
 				print '</tr>';
 			}
+		}
+	}
+
+	// print breakdown totals
+	/** @var array<string, array{val: array<string, float|int>}> $totalGroups */
+	if (is_array($totalGroups)) {
+		foreach ($totalGroups as $period => $group) {
+			/** @var array{val: float|string} $group */
+			print '<tr class="liste_total" style="font-size:0.8em;">';
+			$i = 0;
+			while ($i < $totalarray['nbfield']) {
+				$i++;
+				if (array_key_exists('val', $group)) {
+					$values = $group['val'];
+				} else {
+					$values = array();
+				}
+
+				if (!empty($totalarray['pos'][$i]) && array_key_exists($totalarray['pos'][$i], $values)) {
+					print '<td class="right">';
+					print $values[$totalarray['pos'][$i]];
+					print '</td>';
+				} else {
+					if ($i == 1) {
+						print '<td>';
+						print $langs->trans($period."BreakdownTotal");
+						print '</td>';
+					} else {
+						print '<td></td>';
+					}
+				}
+			}
+			print '</tr>';
 		}
 	}
 	//print '</tfoot>';
