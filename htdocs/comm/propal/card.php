@@ -19,6 +19,7 @@
  * Copyright (C) 2023		William Mead				<william.mead@manchenumerique.fr>
  * Copyright (C) 2024-2025	MDW							<mdeweerd@users.noreply.github.com>
  * Copyright (C) 2024		Alexandre Spangaro			<alexandre@inovea-conseil.com>
+ * Copyright (C) 2025		Charlene Benke				<charlene@patas-monkey.com>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -828,7 +829,11 @@ if (empty($reshook)) {
 
 				$oldstatus = $object->status;
 
-				$result = $object->closeProposal($user, GETPOSTINT('statut'), GETPOST('note_private'));
+				if (!getDolGlobalString('PROPALE_KEEP_CLOSE_NOTE_INFO_ON_PUBLIC')) {
+					$result = $object->closeProposal($user, GETPOSTINT('statut'), GETPOST('close_note'));
+				} else {
+					$result = $object->closeProposal($user, GETPOSTINT('statut'), "", 0, GETPOST('close_note'));
+				}
 
 				if ($result < 0) {
 					setEventMessages($object->error, $object->errors, 'errors');
@@ -2762,7 +2767,7 @@ if ($action == 'create') {
 		if (!getDolGlobalString('PROPAL_SKIP_ACCEPT_REFUSE')) {
 			$formquestion[] = array('type' => 'select', 'name' => 'statut', 'label' => '<span class="fieldrequired">' . $langs->trans("CloseAs") . '</span>', 'values' => array($object::STATUS_SIGNED => $object->LibStatut($object::STATUS_SIGNED), $object::STATUS_NOTSIGNED => $object->LibStatut($object::STATUS_NOTSIGNED)));
 		}
-		$formquestion[] = array('type' => 'text', 'name' => 'note_private', 'label' => $langs->trans("Note"), 'value' => '');				// Field to complete private note (not replace)
+		$formquestion[] = array('type' => 'text', 'name' => 'close_note', 'label' => $langs->trans("Note"), 'value' => '');				// Field to complete private note (not replace)
 
 		if (getDolGlobalInt('PROPOSAL_SUGGEST_DOWN_PAYMENT_INVOICE_CREATION')) {
 			// This is a hidden option:
