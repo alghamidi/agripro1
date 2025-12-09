@@ -1351,7 +1351,10 @@ if (empty($reshook)) {
 			$sectionwithinvoicelink .= '<script type="text/javascript">console.log("Emulate click on #buttonprint"); $("#buttonprint").click();</script>';
 		}
 	}
+} else {
+	$sectionwithinvoicelink = $hookmanager->resPrint;
 }
+
 
 
 /*
