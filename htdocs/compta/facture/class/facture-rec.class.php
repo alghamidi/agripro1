@@ -1337,7 +1337,7 @@ class FactureRec extends CommonInvoice
 	 * If the original date is on day 28, 29, 30, or 31, the system will automatically
 	 * calculate the appropriate last day of the target month.
 	 *
-	 * @return  int|false. Timestamp of next date or false on error.
+	 * @return	int|false	Timestamp of next date or false on error
 	 */
 	public function getNextDate()
 	{
