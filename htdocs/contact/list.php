@@ -14,6 +14,7 @@
  * Copyright (C) 2020		Open-Dsi					<support@open-dsi.fr>
  * Copyright (C) 2024-2025	MDW							<mdeweerd@users.noreply.github.com>
  * Copyright (C) 2024		Benjamin Falière			<benjamin.faliere@altairis.fr>
+ * Copyright (C) 2020-2025	Anthony Berton				<anthony.berton@bb2a.fr>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -1541,6 +1542,18 @@ while ($i < $imaxinloop) {
 					$selected = 1;
 				}
 				print '<input id="cb'.$obj->rowid.'" class="flat checkforselect" type="checkbox" name="toselect[]" value="'.$obj->rowid.'"'.($selected ? ' checked="checked"' : '').'>';
+				if ($permissiontoadd){
+					if (!getDolGlobalString('CONTACT_EDIT_IN_MENU_NOT_IN_POPUP')) {
+						$htmlname = 'contact'.$obj->rowid;
+						$urltoopen = '/contact/card.php?id='.$obj->rowid.'&action=edit';
+						// Add html code to add the edit button and go back
+						$jsonclose = 'location.reload();';
+						print dolButtonToOpenUrlInDialogPopup($htmlname, $langs->transnoentitiesnoconv("Contact"), img_picto('', 'edit', 'class="pictofixedwidth"'), $urltoopen, '', '', '', $jsonclose);
+					}else{
+						$url = dol_buildpath('/contact/card.php', 1).'?id='.$obj->rowid.'&action=edit&backtopage='.urlencode($_SERVER['PHP_SELF'].'?'.$param);
+						print '<a href="'.$url.'">'.img_picto('', 'edit', 'class="pictofixedwidth"').'</a>';
+					}
+				}
 			}
 			print '</td>';
 			if (!$i) {
@@ -1888,6 +1901,18 @@ while ($i < $imaxinloop) {
 				$selected = 0;
 				if (in_array($obj->rowid, $arrayofselected)) {
 					$selected = 1;
+				}
+				if ($permissiontoadd){
+					if (!getDolGlobalString('CONTACT_EDIT_IN_MENU_NOT_IN_POPUP')) {
+						$htmlname = 'contact'.$obj->rowid;
+						$urltoopen = '/contact/card.php?id='.$obj->rowid.'&action=edit';
+						// Add html code to add the edit button and go back
+						$jsonclose = 'location.reload();';
+						print dolButtonToOpenUrlInDialogPopup($htmlname, $langs->transnoentitiesnoconv("Contact"), img_picto('', 'edit', 'class="pictofixedwidth"'), $urltoopen, '', '', '', $jsonclose);
+					}else{
+						$url = dol_buildpath('/contact/card.php', 1).'?id='.$obj->rowid.'&action=edit&backtopage='.urlencode($_SERVER['PHP_SELF'].'?'.$param);
+						print '<a href="'.$url.'">'.img_picto('', 'edit', 'class="pictofixedwidth"').'</a>';
+					}
 				}
 				print '<input id="cb'.$obj->rowid.'" class="flat checkforselect" type="checkbox" name="toselect[]" value="'.$obj->rowid.'"'.($selected ? ' checked="checked"' : '').'>';
 			}
