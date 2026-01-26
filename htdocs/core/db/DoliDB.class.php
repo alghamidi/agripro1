@@ -3,7 +3,7 @@
  * Copyright (C) 2013-2015 Raphaël Doursenaud <rdoursenaud@gpcsolutions.fr>
  * Copyright (C) 2014-2015 Laurent Destailleur <eldy@users.sourceforge.net>
  * Copyright (C) 2024		MDW							<mdeweerd@users.noreply.github.com>
- * Copyright (C) 2024       Frédéric France             <frederic.france@free.fr>
+ * Copyright (C) 2024-2025  Frédéric France             <frederic.france@free.fr>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -80,6 +80,10 @@ abstract class DoliDB implements Database
 	/** @var string */
 	public $error;
 
+	/**
+	 * @var stdClass[] properties of fields in db
+	 */
+	public $fields = [];
 
 
 	/**
@@ -499,5 +503,101 @@ abstract class DoliDB implements Database
 		$this->lasterror = 'prepare() not implemented for this driver. Failed to prepare '.$sql;
 
 		return false;
+	}
+
+	/**
+	 * Return property casted to int
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return int
+	 */
+	public function toInt($object, $property)
+	{
+		return (int) $object->$property;
+	}
+
+	/**
+	 * Return property casted to int or null
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return int|null
+	 */
+	public function toNullInt($object, $property)
+	{
+		return isset($object->$property) ? (int) $object->$property : null;
+	}
+
+	/**
+	 * Return property casted to int
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return int<0,max>
+	 */
+	public function toIntUnsigned($object, $property)
+	{
+		return abs((int) $object->$property);
+	}
+
+	/**
+	 * Return property casted to int or null
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return int<0,max>|null
+	 */
+	public function toNullIntUnsigned($object, $property)
+	{
+		return isset($object->$property) ? abs((int) $object->$property) : null;
+	}
+
+	/**
+	 * Return property casted to float
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return float
+	 */
+	public function toFloat($object, $property)
+	{
+		return (float) $object->$property;
+	}
+
+	/**
+	 * Return property casted to int or null
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return float|null
+	 */
+	public function toNullFloat($object, $property)
+	{
+		return isset($object->$property) ? (float) $object->$property : null;
+	}
+
+	/**
+	 * Return property casted to string
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return string
+	 */
+	public function toString($object, $property)
+	{
+		return (string) $object->$property;
+	}
+
+	/**
+	 * Return property casted to string or null
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return string|null
+	 */
+	public function toNullString($object, $property)
+	{
+		return isset($object->$property) ? (string) $object->$property : null;
 	}
 }

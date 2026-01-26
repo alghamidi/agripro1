@@ -1635,58 +1635,59 @@ class Adherent extends CommonObject
 		dol_syslog(get_class($this)."::fetch", LOG_DEBUG);
 		$resql = $this->db->query($sql);
 		if ($resql) {
-			if ($this->db->num_rows($resql)) {
-				$obj = $this->db->fetch_object($resql);
+			if ($this->db->num_rows($resql) && $obj = $this->db->fetch_object($resql)) {
+				$this->entity = $this->db->toInt($obj, 'entity');
+				$this->id = $this->db->toInt($obj, 'rowid');
+				$this->ref = $this->db->toString($obj, 'ref');
+				$this->ref_ext = $this->db->toNullString($obj, 'ref_ext');
 
-				$this->entity = $obj->entity;
-				$this->id = $obj->rowid;
-				$this->ref = $obj->ref;
-				$this->ref_ext = $obj->ref_ext;
+				$civility_code = $this->db->toNullString($obj, 'civility_code');
+				$this->civility_id = $civility_code; // Bad. Kept for backward compatibility
+				$this->civility_code = $civility_code;
+				$this->civility = $civility_code ? ($langs->trans("Civility".$civility_code) != "Civility".$civility_code ? $langs->trans("Civility".$civility_code) : $civility_code) : '';
 
-				$this->civility_id = $obj->civility_code; // Bad. Kept for backward compatibility
-				$this->civility_code = $obj->civility_code;
-				$this->civility = $obj->civility_code ? ($langs->trans("Civility".$obj->civility_code) != "Civility".$obj->civility_code ? $langs->trans("Civility".$obj->civility_code) : $obj->civility_code) : '';
+				$this->firstname = $this->db->toNullString($obj, 'firstname');
+				$this->lastname = $this->db->toNullString($obj, 'lastname');
+				$this->gender = $this->db->toNullString($obj, 'gender');
+				$this->login = $this->db->toNullString($obj, 'login');
+				$this->societe = $this->db->toNullString($obj, 'company');
+				$this->company = $this->db->toNullString($obj, 'company');
+				$this->socid = $this->db->toNullInt($obj, 'socid');
+				$this->fk_soc = $this->db->toNullInt($obj, 'socid'); // For backward compatibility
+				$this->address = $this->db->toNullString($obj, 'address');
+				$this->zip = $this->db->toNullString($obj, 'zip');
+				$this->town = $this->db->toNullString($obj, 'town');
 
-				$this->firstname = $obj->firstname;
-				$this->lastname = $obj->lastname;
-				$this->gender = $obj->gender;
-				$this->login = $obj->login;
-				$this->societe = $obj->company;
-				$this->company = $obj->company;
-				$this->socid = $obj->socid;
-				$this->fk_soc = $obj->socid; // For backward compatibility
-				$this->address = $obj->address;
-				$this->zip = $obj->zip;
-				$this->town = $obj->town;
+				$this->pass = $this->db->toNullString($obj, 'pass');
+				$this->pass_indatabase = $this->db->toNullString($obj, 'pass');
+				$this->pass_indatabase_crypted = $this->db->toNullString($obj, 'pass_crypted');
 
-				$this->pass = $obj->pass;
-				$this->pass_indatabase = $obj->pass;
-				$this->pass_indatabase_crypted = $obj->pass_crypted;
+				$state_id = $this->db->toNullInt($obj, 'state_id');
+				$this->state_id = $state_id;
+				$this->state_code = $state_id ? $this->db->toString($obj, 'state_code') : '';
+				$this->state = $state_id ? $obj->state : '';
 
-				$this->state_id = $obj->state_id;
-				$this->state_code = $obj->state_id ? $obj->state_code : '';
-				$this->state = $obj->state_id ? $obj->state : '';
-
-				$this->country_id = $obj->country_id;
-				$this->country_code = $obj->country_code;
-				if ($langs->trans("Country".$obj->country_code) != "Country".$obj->country_code) {
-					$this->country = $langs->transnoentitiesnoconv("Country".$obj->country_code);
+				$this->country_id = $this->db->toInt($obj, 'country_id');
+				$country_code = $this->db->toString($obj, 'country_code');
+				$this->country_code = $country_code;
+				if ($langs->trans("Country".$country_code) != "Country".$country_code) {
+					$this->country = $langs->transnoentitiesnoconv("Country".$country_code);
 				} else {
-					$this->country = $obj->country;
+					$this->country = $this->db->toString($obj, 'country');
 				}
 
-				$this->phone = $obj->phone;
-				$this->phone_perso = $obj->phone_perso;
-				$this->phone_mobile = $obj->phone_mobile;
-				$this->email = $obj->email;
-				$this->url = $obj->url;
+				$this->phone = $this->db->toNullString($obj, 'phone');
+				$this->phone_perso = $this->db->toNullString($obj, 'phone_perso');
+				$this->phone_mobile = $this->db->toNullString($obj, 'phone_mobile');
+				$this->email = $this->db->toNullString($obj, 'email');
+				$this->url = $this->db->toNullString($obj, 'url');
 
 				$this->socialnetworks = ($obj->socialnetworks ? (array) json_decode($obj->socialnetworks, true) : array());
 
-				$this->photo = $obj->photo;
-				$this->statut = $obj->statut;
-				$this->status = $obj->statut;
-				$this->public = $obj->public;
+				$this->photo = $this->db->toNullString($obj, 'photo');
+				$this->statut = $this->db->toInt($obj, 'statut');
+				$this->status = $this->db->toInt($obj, 'statut');
+				$this->public = $this->db->toInt($obj, 'public');
 
 				$this->datec = $this->db->jdate($obj->datec);
 				$this->date_creation = $this->db->jdate($obj->datec);
@@ -1697,20 +1698,20 @@ class Adherent extends CommonObject
 				$this->date_validation = $this->db->jdate($obj->datev);
 				$this->birth = $this->db->jdate($obj->birthday);
 
-				$this->default_lang = $obj->default_lang;
+				$this->default_lang = $this->db->toNullString($obj, 'default_lang');
 
-				$this->note_private = $obj->note_private;
-				$this->note_public = $obj->note_public;
-				$this->morphy = $obj->morphy;
+				$this->note_private = $this->db->toNullString($obj, 'note_private');
+				$this->note_public = $this->db->toNullString($obj, 'note_public');
+				$this->morphy = $this->db->toString($obj, 'morphy');
 
-				$this->typeid = $obj->fk_adherent_type;
-				$this->type = $obj->type;
-				$this->need_subscription = $obj->subscription;
+				$this->typeid = $this->db->toInt($obj, 'fk_adherent_type');
+				$this->type = $this->db->toString($obj, 'type');
+				$this->need_subscription = (int) $this->db->toString($obj, 'subscription'); // field is varchar(3) NOT NULL DEFAULT '1' in db
 
-				$this->user_id = $obj->user_id;
-				$this->user_login = $obj->user_login;
+				$this->user_id = $this->db->toInt($obj, 'user_id');
+				$this->user_login = $this->db->toString($obj, 'user_login');
 
-				$this->model_pdf = $obj->model_pdf;
+				$this->model_pdf = $this->db->toNullString($obj, 'model_pdf');
 
 				// Retrieve all extrafield
 				// fetch optionals attributes and labels
@@ -1768,21 +1769,21 @@ class Adherent extends CommonObject
 					$this->first_subscription_date = $this->db->jdate($obj->datec);
 					$this->first_subscription_date_start = $this->db->jdate($obj->dateh);
 					$this->first_subscription_date_end = $this->db->jdate($obj->datef);
-					$this->first_subscription_amount = $obj->subscription;
+					$this->first_subscription_amount = $this->db->toNullFloat($obj, 'subscription');
 				}
 				$this->last_subscription_date = $this->db->jdate($obj->datec);
 				$this->last_subscription_date_start = $this->db->jdate($obj->dateh);
 				$this->last_subscription_date_end = $this->db->jdate($obj->datef);
-				$this->last_subscription_amount = (float) $obj->subscription;
+				$this->last_subscription_amount = $this->db->toNullFloat($obj, 'subscription');
 
 				$subscription = new Subscription($this->db);
-				$subscription->id = $obj->rowid;
-				$subscription->fk_adherent = $obj->fk_adherent;
-				$subscription->fk_type = $obj->fk_type;
-				$subscription->amount = (float) $obj->subscription;
-				$subscription->note = $obj->note_public;
-				$subscription->note_public = $obj->note_public;
-				$subscription->fk_bank = $obj->fk_bank;
+				$subscription->id = $this->db->toInt($obj, 'rowid');
+				$subscription->fk_adherent = $this->db->toNullInt($obj, 'fk_adherent');
+				$subscription->fk_type = $this->db->toNullInt($obj, 'fk_type');
+				$subscription->amount = $this->db->toNullFloat($obj, 'subscription');
+				$subscription->note = $this->db->toNullString($obj, 'note_public');
+				$subscription->note_public = $this->db->toNullString($obj, 'note_public');
+				$subscription->fk_bank = $this->db->toNullInt($obj, 'fk_bank');
 				$subscription->datem = $this->db->jdate($obj->datem);
 				$subscription->datec = $this->db->jdate($obj->datec);
 				$subscription->dateh = $this->db->jdate($obj->dateh);
@@ -2917,6 +2918,7 @@ class Adherent extends CommonObject
 		$this->last_subscription_date_start = $this->first_subscription_date;
 		$this->last_subscription_date_end = dol_time_plus_duree($this->last_subscription_date_start, 1, 'y');
 		$this->last_subscription_amount = 10;
+
 		return 1;
 	}
 
@@ -3121,14 +3123,11 @@ class Adherent extends CommonObject
 		dol_syslog(get_class($this)."::info", LOG_DEBUG);
 		$result = $this->db->query($sql);
 		if ($result) {
-			if ($this->db->num_rows($result)) {
-				$obj = $this->db->fetch_object($result);
-
-				$this->id = $obj->rowid;
-
-				$this->user_creation_id = $obj->fk_user_author;
-				$this->user_validation_id = $obj->fk_user_valid;
-				$this->user_modification_id = $obj->fk_user_mod;
+			if ($this->db->num_rows($result) && $obj = $this->db->fetch_object($result)) {
+				$this->id = $this->db->toInt($obj, 'rowid');
+				$this->user_creation_id = $this->db->toNullInt($obj, 'fk_user_author');
+				$this->user_validation_id = $this->db->toNullInt($obj, 'fk_user_valid');
+				$this->user_modification_id = $this->db->toNullInt($obj, 'fk_user_mod');
 				$this->date_creation = $this->db->jdate($obj->datec);
 				$this->date_validation = $this->db->jdate($obj->datev);
 				$this->date_modification = $this->db->jdate($obj->datem);
@@ -3155,7 +3154,7 @@ class Adherent extends CommonObject
 		$resql = $this->db->query($sql);
 		if ($resql) {
 			$obj = $this->db->fetch_object($resql);
-			$nb = (int) $obj->nb;
+			$nb = $this->db->toInt($obj, 'nb');
 
 			$this->db->free($resql);
 			return $nb;
@@ -3291,7 +3290,7 @@ class Adherent extends CommonObject
 				while ($i < $num_rows) {
 					$obj = $this->db->fetch_object($resql);
 
-					$adherent->fetch($obj->rowid, '', 0, '', true, true);
+					$adherent->fetch($this->db->toInt($obj, 'rowid'), '', 0, '', true, true);
 
 					if (empty($adherent->email)) {
 						$nbko++;

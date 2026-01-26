@@ -7,7 +7,7 @@
  * Copyright (C) 2015       Raphaël Doursenaud      <rdoursenaud@gpcsolutions.fr>
  * Copyright (C) 2024-2025	MDW						<mdeweerd@users.noreply.github.com>
  * Copyright (C) 2024       Charlene Benke	        <charlene@patas-monkey.com>
- * Copyright (C) 2024       Frédéric France         <frederic.france@free.fr>
+ * Copyright (C) 2024-2025  Frédéric France         <frederic.france@free.fr>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -352,7 +352,11 @@ class DoliDBMysqli extends DoliDB
 		}
 
 		try {
+			$fields = [];
 			$ret = $this->db->query($query, $result_mode);
+			if ($ret instanceof \mysqli_result) {
+				$fields = $ret->fetch_fields();
+			}
 		} catch (Exception $e) {
 			dol_syslog(get_class($this)."::query Exception in query instead of returning an error: ".$e->getMessage(), LOG_ERR);
 			$ret = false;
@@ -373,6 +377,7 @@ class DoliDBMysqli extends DoliDB
 			}
 			$this->lastquery = $query;
 			$this->_results = $ret;
+			$this->fields = $fields;
 		}
 
 		return $ret;
@@ -1337,6 +1342,185 @@ class DoliDBMysqli extends DoliDB
 		}
 
 		return $stmt;
+	}
+
+	/**
+	 * Return property casted to int
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return int
+	 */
+	public function toInt($object, $property)
+	{
+		$index = array_search($property, array_column($this->fields, 'name'));
+		$type = $index !== false ? $this->fields[$index] : null;
+		if ($type && (!in_array($type->type, [MYSQLI_TYPE_TINY, MYSQLI_TYPE_SHORT, MYSQLI_TYPE_LONG, 7, MYSQLI_TYPE_LONGLONG, MYSQLI_TYPE_INT24]) || !($type->flags & MYSQLI_NOT_NULL_FLAG) || ($type->flags & MYSQLI_UNSIGNED_FLAG))) {
+			dol_syslog('Bad cast for param '. $property . getCallerInfoString(), LOG_NOTICE);
+		}
+
+		return (int) $object->$property;
+	}
+
+	/**
+	 * Return property casted to int or null
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return int|null
+	 */
+	public function toNullInt($object, $property)
+	{
+		$index = array_search($property, array_column($this->fields, 'name'));
+		$type = $index !== false ? $this->fields[$index] : null;
+		if ($type && (!in_array($type->type, [MYSQLI_TYPE_TINY, MYSQLI_TYPE_SHORT, MYSQLI_TYPE_LONG, 7, MYSQLI_TYPE_LONGLONG, MYSQLI_TYPE_INT24]) || ($type->flags & MYSQLI_NOT_NULL_FLAG) || ($type->flags & MYSQLI_UNSIGNED_FLAG))) {
+			dol_syslog('Bad cast for param '. $property . getCallerInfoString(), LOG_NOTICE);
+		}
+
+		return isset($object->$property) ? (int) $object->$property : null;
+	}
+
+	/**
+	 * Return property casted to int
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return int<0,max>
+	 */
+	public function toIntUnsigned($object, $property)
+	{
+		$index = array_search($property, array_column($this->fields, 'name'));
+		$type = $index !== false ? $this->fields[$index] : null;
+		if ($type && (!in_array($type->type, [MYSQLI_TYPE_TINY, MYSQLI_TYPE_SHORT, MYSQLI_TYPE_LONG, 7, MYSQLI_TYPE_LONGLONG, MYSQLI_TYPE_INT24]) || !($type->flags & MYSQLI_NOT_NULL_FLAG) || !($type->flags & MYSQLI_UNSIGNED_FLAG))) {
+			dol_syslog('Bad cast for param '. $property . getCallerInfoString(), LOG_NOTICE);
+		}
+
+		return abs((int) $object->$property);
+	}
+
+	/**
+	 * Return property casted to int or null
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return int<0,max>|null
+	 */
+	public function toNullIntUnsigned($object, $property)
+	{
+		$index = array_search($property, array_column($this->fields, 'name'));
+		$type = $index !== false ? $this->fields[$index] : null;
+		if ($type && (!in_array($type->type, [MYSQLI_TYPE_TINY, MYSQLI_TYPE_SHORT, MYSQLI_TYPE_LONG, 7, MYSQLI_TYPE_LONGLONG, MYSQLI_TYPE_INT24]) || ($type->flags & MYSQLI_NOT_NULL_FLAG) || !($type->flags & MYSQLI_UNSIGNED_FLAG))) {
+			dol_syslog('Bad cast for param '. $property . getCallerInfoString(), LOG_NOTICE);
+		}
+
+		return isset($object->$property) ? abs((int) $object->$property) : null;
+	}
+
+	/**
+	 * Return property casted to float
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return float
+	 */
+	public function toFloat($object, $property)
+	{
+		$index = array_search($property, array_column($this->fields, 'name'));
+		$type = $index !== false ? $this->fields[$index] : null;
+		if ($type && (!in_array($type->type, [MYSQLI_TYPE_FLOAT, MYSQLI_TYPE_DOUBLE, MYSQLI_TYPE_NEWDECIMAL]) || !($type->flags & MYSQLI_NOT_NULL_FLAG) || ($type->flags & MYSQLI_UNSIGNED_FLAG))) {
+			dol_syslog('Bad cast for param '. $property . getCallerInfoString(), LOG_NOTICE);
+		}
+
+		return (float) $object->$property;
+	}
+
+	/**
+	 * Return property casted to int or null
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return float|null
+	 */
+	public function toNullFloat($object, $property)
+	{
+		$index = array_search($property, array_column($this->fields, 'name'));
+		$type = $index !== false ? $this->fields[$index] : null;
+		if ($type && (!in_array($type->type, [MYSQLI_TYPE_FLOAT, MYSQLI_TYPE_DOUBLE, MYSQLI_TYPE_NEWDECIMAL]) || ($type->flags & MYSQLI_NOT_NULL_FLAG) || ($type->flags & MYSQLI_UNSIGNED_FLAG))) {
+			dol_syslog('Bad cast for param '. $property . getCallerInfoString(), LOG_NOTICE);
+		}
+
+		return isset($object->$property) ? (float) $object->$property : null;
+	}
+
+	/**
+	 * Return property casted to string
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return string
+	 */
+	public function toString($object, $property)
+	{
+		$index = array_search($property, array_column($this->fields, 'name'));
+		$type = $index !== false ? $this->fields[$index] : null;
+		if ($type && (!in_array($type->type, [MYSQLI_TYPE_BLOB, MYSQLI_TYPE_VAR_STRING, MYSQLI_TYPE_STRING]) || !($type->flags & MYSQLI_NOT_NULL_FLAG))) {
+			dol_syslog('Bad cast for param '. $property . getCallerInfoString(), LOG_NOTICE);
+		}
+
+		return (string) $object->$property;
+	}
+
+	/**
+	 * Return property casted to string or null
+	 *
+	 * @param stdClass $object object
+	 * @param string $property property
+	 * @return string|null
+	 */
+	public function toNullString($object, $property)
+	{
+		$index = array_search($property, array_column($this->fields, 'name'));
+		$type = $index !== false ? $this->fields[$index] : null;
+		if ($type && (!in_array($type->type, [MYSQLI_TYPE_BLOB, MYSQLI_TYPE_VAR_STRING, MYSQLI_TYPE_STRING]) || ($type->flags & MYSQLI_NOT_NULL_FLAG))) {
+			dol_syslog('Bad cast for param '. $property . getCallerInfoString(), LOG_NOTICE);
+		}
+
+		return isset($object->$property) ? (string) $object->$property : null;
+	}
+
+	/**
+	 * Get column type
+	 *
+	 * @param int $type type of field
+	 * @return string
+	 */
+	public function getColumnTypeName($type)
+	{
+		$types = [
+			MYSQLI_TYPE_TINY => 'TINYINT',
+			MYSQLI_TYPE_SHORT => 'SMALLINT',
+			MYSQLI_TYPE_LONG => 'INT',
+			MYSQLI_TYPE_FLOAT => 'FLOAT',
+			MYSQLI_TYPE_DOUBLE => 'DOUBLE',
+			MYSQLI_TYPE_TIMESTAMP => 'TIMESTAMP',
+			MYSQLI_TYPE_LONGLONG => 'BIGINT',
+			MYSQLI_TYPE_INT24 => 'MEDIUMINT',
+			MYSQLI_TYPE_DATE => 'DATE',
+			MYSQLI_TYPE_TIME => 'TIME',
+			MYSQLI_TYPE_DATETIME => 'DATETIME',
+			MYSQLI_TYPE_YEAR => 'YEAR',
+			MYSQLI_TYPE_BIT => 'BIT',
+			MYSQLI_TYPE_NEWDECIMAL => 'DECIMAL',
+			MYSQLI_TYPE_TINY_BLOB => 'TINYBLOB',
+			MYSQLI_TYPE_MEDIUM_BLOB => 'MEDIUMBLOB',
+			MYSQLI_TYPE_LONG_BLOB => 'LONGBLOB',
+			MYSQLI_TYPE_BLOB => 'BLOB',
+			MYSQLI_TYPE_VAR_STRING => 'VARCHAR',
+			MYSQLI_TYPE_STRING => 'STRING',
+			MYSQLI_TYPE_GEOMETRY => 'GEOMETRY'
+		];
+
+		return $types[$type] ?? 'UNKNOWN';
 	}
 }
 

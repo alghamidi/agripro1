@@ -4,7 +4,7 @@
  * Copyright (C) 2005-2009 Regis Houssin        <regis.houssin@inodbox.com>
  * Copyright (C) 2023      Waël Almoman         <info@almoman.com>
  * Copyright (C) 2024		MDW							<mdeweerd@users.noreply.github.com>
- * Copyright (C) 2024       Frédéric France             <frederic.france@free.fr>
+ * Copyright (C) 2024-2025  Frédéric France             <frederic.france@free.fr>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -231,23 +231,24 @@ class AdherentStats extends Stats
 			);
 			while ($i < $num) {
 				$objp = $this->db->fetch_object($result);
-				$MembersCountArray[$objp->fk_adherent_type] = array(
-					'label' => $objp->label,
-					'members_draft' => (int) $objp->members_draft,
-					'members_pending' => (int) $objp->members_pending,
-					'members_uptodate' => (int) $objp->members_uptodate,
-					'members_expired' => (int) $objp->members_expired,
-					'members_excluded' => (int) $objp->members_excluded,
-					'members_resiliated' => (int) $objp->members_resiliated
+				$fkMemberType = $this->db->toInt($objp, 'fk_adherent_type');
+				$MembersCountArray[$fkMemberType] = array(
+					'label' => $this->db->toString($objp, 'label'),
+					'members_draft' => $this->db->toInt($objp, 'members_draft'),
+					'members_pending' => $this->db->toInt($objp, 'members_pending'),
+					'members_uptodate' => $this->db->toInt($objp, 'members_uptodate'),
+					'members_expired' => $this->db->toInt($objp, 'members_expired'),
+					'members_excluded' => $this->db->toInt($objp, 'members_excluded'),
+					'members_resiliated' => $this->db->toInt($objp, 'members_resiliated'),
 				);
 				$totalrow = 0;
-				foreach ($MembersCountArray[$objp->fk_adherent_type] as $key => $nb) {
+				foreach ($MembersCountArray[$fkMemberType] as $key => $nb) {
 					if ($key != 'label') {
 						$totalrow += $nb;
 						$totalstatus[$key] += $nb;
 					}
 				}
-				$MembersCountArray[$objp->fk_adherent_type]['total_adhtype'] = $totalrow;
+				$MembersCountArray[$fkMemberType]['total_adhtype'] = $totalrow;
 				$i++;
 			}
 			$this->db->free($result);
@@ -306,25 +307,25 @@ class AdherentStats extends Stats
 				'members_excluded' => 0,
 				'members_resiliated' => 0
 			);
-			while ($i < $num) {
-				$objp = $this->db->fetch_object($result);
-				$MembersCountArray[$objp->fk_categorie] = array(
-					'label' => $objp->label,
-					'members_draft' => (int) $objp->members_draft,
-					'members_pending' => (int) $objp->members_pending,
-					'members_uptodate' => (int) $objp->members_uptodate,
-					'members_expired' => (int) $objp->members_expired,
-					'members_excluded' => (int) $objp->members_excluded,
-					'members_resiliated' => (int) $objp->members_resiliated
+			while ($i < $num && $objp = $this->db->fetch_object($result)) {
+				$fk_category = $this->db->toInt($objp, 'fk_categorie');
+				$MembersCountArray[$fk_category] = array(
+					'label' => $this->db->toString($objp, 'label'),
+					'members_draft' => $this->db->toInt($objp, 'members_draft'),
+					'members_pending' => $this->db->toInt($objp, 'members_pending'),
+					'members_uptodate' => $this->db->toInt($objp, 'members_uptodate'),
+					'members_expired' => $this->db->toInt($objp, 'members_expired'),
+					'members_excluded' => $this->db->toInt($objp, 'members_excluded'),
+					'members_resiliated' => $this->db->toInt($objp, 'members_resiliated')
 				);
 				$totalrow = 0;
-				foreach ($MembersCountArray[$objp->fk_categorie] as $key => $nb) {
+				foreach ($MembersCountArray[$fk_category] as $key => $nb) {
 					if ($key != 'label') {
 						$totalrow += $nb;
 						$totalstatus[$key] += $nb;
 					}
 				}
-				$MembersCountArray[$objp->fk_categorie]['total_adhtag'] = $totalrow;
+				$MembersCountArray[$fk_category]['total_adhtag'] = $totalrow;
 				$i++;
 			}
 			$this->db->free($result);
@@ -365,24 +366,24 @@ class AdherentStats extends Stats
 			while ($line < $num) {
 				$objp = $this->db->fetch_object($result);
 				$lastModifiedMembers[] = [
-					'id' => (int) $objp->rowid,
-					'ref' => (string) $objp->ref,
-					'lastname' => (string) $objp->lastname,
-					'firstname' => (string) $objp->firstname,
-					'company' => (string) $objp->company,
-					'fk_soc' => $objp->fk_soc ? (int) $objp->fk_soc : null,
+					'id' => $this->db->toInt($objp, 'rowid'),
+					'ref' => $this->db->toString($objp, 'ref'),
+					'lastname' => $this->db->toNullString($objp, 'lastname'),
+					'firstname' => $this->db->toNullString($objp, 'firstname'),
+					'company' => $this->db->toNullString($objp, 'company'),
+					'fk_soc' => $this->db->toNullInt($objp, 'fk_soc'),
 					'datec' => $this->db->jdate($objp->datec),
 					'datem' => $this->db->jdate($objp->datem),
-					'status' => (int) $objp->status,
+					'status' => $this->db->toInt($objp, 'status'),
 					'date_end_subscription' => $this->db->jdate($objp->date_end_subscription),
-					'photo' => isset($objp->photo) ? (string) $objp->photo : null,
-					'email' => $objp->email,
-					'gender' => $objp->gender,
-					'morphy' => $objp->morphy,
-					'typeid' => $objp->typeid,
+					'photo' => $this->db->toNullString($objp, 'photo'),
+					'email' => $this->db->toNullString($objp, 'email'),
+					'gender' => $this->db->toNullString($objp, 'gender'),
+					'morphy' => $this->db->toString($objp, 'morphy'),
+					'typeid' => $this->db->toInt($objp, 'typeid'),
 					'need_subscription' => isset($objp->subscription) ? ($objp->subscription ? 1 : 0) : null,
 					'subscription' => isset($objp->subscription) ? ($objp->subscription ? '1' : '0') : null,
-					'label' => (string) $objp->label,
+					'label' => $this->db->toString($objp, 'label'),
 				];
 
 				$line++;

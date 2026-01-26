@@ -1235,13 +1235,12 @@ while ($i < $imaxinloop) {
 	}
 
 	$datefin = $db->jdate($obj->datefin);
-
-	$memberstatic->id = $obj->rowid;
-	$memberstatic->ref = $obj->ref;
+	$memberstatic->id = $db->toInt($obj, 'rowid');
+	$memberstatic->ref = $db->toString($obj, 'ref');
 	$memberstatic->civility_code = $obj->civility;
-	$memberstatic->login = $obj->login;
-	$memberstatic->lastname = $obj->lastname;
-	$memberstatic->firstname = $obj->firstname;
+	$memberstatic->login = $db->toString($obj, 'login');
+	$memberstatic->lastname = $db->toString($obj, 'lastname');
+	$memberstatic->firstname = $db->toString($obj, 'firstname');
 	$memberstatic->gender = $obj->gender;
 	$memberstatic->status = $obj->status;
 	$memberstatic->datefin = $datefin;
@@ -1263,8 +1262,8 @@ while ($i < $imaxinloop) {
 			$companynametoshow = null;
 		}
 	} else {
-		$companyname = $obj->company;
-		$companynametoshow = $obj->company;
+		$companyname = $db->toNullString($obj, 'company');
+		$companynametoshow = $db->toNullString($obj, 'company');
 	}
 	$memberstatic->company = (string) $companyname;
 
@@ -1297,10 +1296,10 @@ while ($i < $imaxinloop) {
 			print '<td class="nowrap center">';
 			if ($massactionbutton || $massaction) {   // If we are in select mode (massactionbutton defined) or if we have already selected and sent an action ($massaction) defined
 				$selected = 0;
-				if (in_array($obj->rowid, $arrayofselected)) {
+				if (in_array($memberstatic->id, $arrayofselected)) {
 					$selected = 1;
 				}
-				print '<input id="cb'.$obj->rowid.'" class="flat checkforselect" type="checkbox" name="toselect[]" value="'.$obj->rowid.'"'.($selected ? ' checked="checked"' : '').'>';
+				print '<input id="cb'.$memberstatic->id.'" class="flat checkforselect" type="checkbox" name="toselect[]" value="'.$memberstatic->id.'"'.($selected ? ' checked="checked"' : '').'>';
 			}
 			print '</td>';
 			if (!$i) {
@@ -1309,7 +1308,7 @@ while ($i < $imaxinloop) {
 		}
 		// Technical ID
 		if (!empty($arrayfields['d.rowid']['checked'])) {
-			print '<td class="center" data-key="id">'.dolPrintHTML($obj->rowid).'</td>';
+			print '<td class="center" data-key="id">'.dolPrintHTML($memberstatic->id).'</td>';
 			if (!$i) {
 				$totalarray['nbfield']++;
 			}
@@ -1334,7 +1333,7 @@ while ($i < $imaxinloop) {
 		}
 		// Firstname
 		if (!empty($arrayfields['d.firstname']['checked'])) {
-			print '<td class="tdoverflowmax125" title="'.dol_escape_htmltag($obj->firstname).'">';
+			print '<td class="tdoverflowmax125" title="'.dol_escape_htmltag($memberstatic->firstname).'">';
 			print $memberstatic->getNomUrl(0, 0, 'card', 'firstname');
 			//print $obj->firstname;
 			print "</td>\n";
@@ -1344,7 +1343,7 @@ while ($i < $imaxinloop) {
 		}
 		// Lastname
 		if (!empty($arrayfields['d.lastname']['checked'])) {
-			print '<td class="tdoverflowmax125" title="'.dol_escape_htmltag($obj->lastname).'">';
+			print '<td class="tdoverflowmax125" title="'.dol_escape_htmltag($memberstatic->lastname).'">';
 			print $memberstatic->getNomUrl(0, 0, 'card', 'lastname');
 			//print $obj->lastname;
 			print "</td>\n";
@@ -1371,7 +1370,7 @@ while ($i < $imaxinloop) {
 		}
 		// Login
 		if (!empty($arrayfields['d.login']['checked'])) {
-			print '<td class="tdoverflowmax125" title="'.dolPrintHTMLForAttribute($obj->login).'">'.dolPrintHTML($obj->login)."</td>\n";
+			print '<td class="tdoverflowmax125" title="'.dolPrintHTMLForAttribute($memberstatic->login).'">'.dolPrintHTML($memberstatic->login)."</td>\n";
 			if (!$i) {
 				$totalarray['nbfield']++;
 			}
