@@ -59,10 +59,10 @@ use PHPUnit\Framework\TestCase;
  */
 abstract class CommonClassTest extends TestCase
 {
-	protected $savconf;
-	protected $savuser;
-	protected $savlangs;
-	protected $savdb;
+	protected \Conf $savconf;
+	protected \User $savuser;
+	protected \Translate $savlangs;
+	protected \DoliDB $savdb;
 
 	/**
 	 * Number of Dolibarr log lines to show in case of error
@@ -89,7 +89,7 @@ abstract class CommonClassTest extends TestCase
 	 * @param array        $data       Test data
 	 * @param string       $dataName   Test data name.
 	 */
-	public function __construct($name = null, array $data = array(), $dataName = '')
+	public function __construct($name = null, array $data = array(), string $dataName = '')
 	{
 		parent::__construct($name, $data, $dataName);
 
